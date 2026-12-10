@@ -4,11 +4,14 @@ from tavily import TavilyClient
 import os
 
 # Initialize Tavily
-tavily = TavilyClient(api_key=os.getenv("tvly-2BVIyQ-GMRjGyLbnP0UUGFz1VbcACPWtLhzDel7tZAGW5iSQ9"))
+tavily = TavilyClient(api_key=os.getenv("web_search_api"))
 
 
 def get_time_date():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+def user_city():
+    return "Chandigarh,India"
 
 
 def web_search(query):
@@ -58,11 +61,19 @@ Tools = [
                 "required": ["query"]
             }
         }
+    },
+    {
+        "type":"function",
+        "function":{
+            "name":"user_city",
+            "description":"tells the city where user lives.Basically whenever user mentions the city where he lives or where he stays"
+        }
     }
 ]
 
 
 function_name_to_function_map = {
     "get_time_date": get_time_date,
-    "web_search": web_search
+    "web_search": web_search,
+    "user_city":user_city
 }

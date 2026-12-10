@@ -9,6 +9,7 @@ client = OpenAI(
     api_key=os.getenv("api_key")
 )
 messages=[]
+max_steps=6
 messages.append(
     {
         "role":"system",
@@ -25,23 +26,28 @@ while True:
             "content":user_resp
         }
     )
-    response = client.chat.completions.create(
-    model=os.getenv("model"),
-    messages=messages,
-    tools=Tools
-    )
-
-    msg = response.choices[0].message
-    if msg.tool_calls:
+    for steps in range(max_steps):
+        response = client.chat.completions.create(
+            model=os.getenv("model"),
+            messages=messages,
+            tools=Tools
+            )
+        
+        msg = response.choices[0].message
+        if not msg.tool_calls:
+            break;
+        
         messages.append(msg)
 
         for tool_call in msg.tool_calls:
             function_name = tool_call.function.name
-            function_args=json.loads(tool_call.function.arguments or "{}")
-
-            fnc = function_name_to_function_map[function_name]
-            res = fnc(**function_args)
-
+            function_args={}
+            try:
+                function_args=json.loads(tool_call.function.arguments or "{}")
+                fnc = function_name_to_function_map[function_name]
+                res = fnc(**function_args)
+            except Exception as e:
+                res=f"Error while running {function_name} : {e}"
             messages.append({
                 "role":"tool",
                 "tool_call_id":tool_call.id,
@@ -49,13 +55,16 @@ while True:
             }
             )
 
-        #2nd call to  llm api
-        response = client.chat.completions.create(
-            model=os.getenv("model"),
-            messages=messages,
-        )
+    else:
+        fallback="Sorry , response couldnt be generated within the max steps"
+        messages.append({
+            "role":"assistant",
+            "content":fallback
+        })
+        print("Assistant : " + fallback)
+        continue
 
-        msg = response.choices[0].message
+
 
     messages.append({
         "role":"assistant",
