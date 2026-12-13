@@ -118,3 +118,4 @@ def run_tool(tool_call):
     
     
     log(f"  ⤷{res}")
+    return res
