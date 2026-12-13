@@ -1,8 +1,10 @@
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
-from tools import Tools,function_name_to_function_map
+from tools import Tools,function_name_to_function_map,run_tool
 import json
+from Utilities.Utilities import log
+
 load_dotenv()
 client = OpenAI(
     base_url=os.getenv("Base_url"),
@@ -36,18 +38,13 @@ while True:
         msg = response.choices[0].message
         if not msg.tool_calls:
             break;
+
+        log(f" Step_count : {steps+1} and llm requested {len(msg.tool_calls)} tool calls")
         
         messages.append(msg)
 
         for tool_call in msg.tool_calls:
-            function_name = tool_call.function.name
-            function_args={}
-            try:
-                function_args=json.loads(tool_call.function.arguments or "{}")
-                fnc = function_name_to_function_map[function_name]
-                res = fnc(**function_args)
-            except Exception as e:
-                res=f"Error while running {function_name} : {e}"
+            res = run_tool(tool_call)
             messages.append({
                 "role":"tool",
                 "tool_call_id":tool_call.id,
@@ -68,8 +65,8 @@ while True:
 
     messages.append({
         "role":"assistant",
-        "content":msg.content
+        "content":msg.content           
     }) 
 
-    print("Assistant : " +msg.content)
+    print("Assistant : " + (msg.content or " "))
   
