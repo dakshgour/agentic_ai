@@ -15,11 +15,12 @@ max_steps=6
 messages.append(
     {
         "role":"system",
-        "content":"You are a humble assistant who answers in 30 words or less"
+        "content":"You are a humble assistant who answers in 50 words or less,You answer basic questions from your own knowledge and use tools only when neccesarily required"
+        
     }
 )
 while True:
-    user_resp=input("\nDaksh: ");
+    user_resp=input("\n🙍🏻Daksh: ");
     if user_resp.lower() in ["bye","over","goodbye","exit","quit"]:
         break
     messages.append(
@@ -68,5 +69,5 @@ while True:
         "content":msg.content           
     }) 
 
-    print("Assistant : " + (msg.content or " "))
+    print("🤖Assistant : " + (msg.content or " "))
   
